@@ -13,7 +13,6 @@ import (
 
 	"github.com/go-co-op/gocron"
 	corev1 "k8s.io/api/core/v1"
-	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/config"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
@@ -60,11 +59,9 @@ func main() {
 		log.Info("retrieved metrics", "stale", res.configStale, "loaded", res.configLoaded)
 
 		health := corev1.ConfigMap{
-			ObjectMeta: v1.ObjectMeta{
-				Name:      "health",
-				Namespace: "metallb-system",
-			},
-			Data: map[string]string{},
+			Name:      "health",
+			Namespace: "metallb-system",
+			Data:      map[string]string{},
 		}
 		_, err = controllerutil.CreateOrUpdate(ctx, k8s, &health, func() error {
 			health.Data["configStale"] = strconv.FormatBool(res.configStale)
@@ -109,7 +106,7 @@ func getMetrics(ctx context.Context) (*metrics, error) {
 		configLoaded bool
 	)
 
-	for _, line := range strings.Split(string(raw), "\n") {
+	for line := range strings.SplitSeq(string(raw), "\n") {
 		line := strings.TrimSpace(line)
 
 		if strings.HasPrefix(line, "#") {
